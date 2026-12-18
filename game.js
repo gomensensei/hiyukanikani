@@ -401,17 +401,45 @@ function finish(){
 }
 let archived=false,activeCard=null
 function download(c,back){
- const png=c.toDataURL('image/png')
- if(!png.startsWith('data:image/png;base64,'))return toast(t('error'))
  if(holdToSave){
-  // An actual PNG in an img lets Safari show its native long-press menu.
-  openModal(t('holdSave'),'<p class="saveHint">'+t('holdHelp')+'</p><img id="saveImage" alt="'+t('title')+'">')
-  const img=$('#saveImage')
-  img.src=png
-  if(back)click('dismiss',back)
-  pop.addEventListener('close',()=>img.remove(),{once:true})
+  // Keep a real image for Safari's long press and offer the same file if Live Text wins.
+  openModal(t('holdSave'),'<p class="saveHint" role="status">'+t('loading')+'</p><img id="saveImage" alt="'+t('title')+'">')
+  const img=$('#saveImage'),hint=$('.saveHint'),dismiss=$('#dismiss')
+  let url,share
+  function release(){
+   pop.removeEventListener('close',release)
+   img.remove()
+   share?.remove()
+   if(url)URL.revokeObjectURL(url)
+  }
+  function fail(){hint.textContent=t('error');img.remove()}
+  pop.addEventListener('close',release)
+  if(back)dismiss.onclick=()=>{release();back()}
+  img.onerror=fail
+  c.toBlob(blob=>{
+   if(!pop.open||!img.isConnected)return
+   if(!blob)return fail()
+   url=URL.createObjectURL(blob)
+   img.src=url
+   hint.textContent=t('holdHelp')
+   if(!navigator.share||!navigator.canShare)return
+   const files=[new File([blob],'Hiyukani.png',{type:'image/png'})]
+   if(!navigator.canShare({files}))return
+   share=document.createElement('button')
+   share.id='saveShare'
+   share.setAttribute('aria-label',t('share'))
+   share.innerHTML=icon('share')
+   share.onclick=async()=>{
+    try{await navigator.share({files})}
+    catch(e){if(e.name!=='AbortError')hint.textContent=t('shareFailed')}
+   }
+   dismiss.before(share)
+   hint.textContent=t('holdOrShare')
+  },'image/png')
   return
  }
+ const png=c.toDataURL('image/png')
+ if(!png.startsWith('data:image/png;base64,'))return toast(t('error'))
  const a=document.createElement('a');a.href=png
  a.download='Hiyukani-'+Date.now()+'.png'
  document.body.append(a);a.click();a.remove()

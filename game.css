@@ -210,7 +210,8 @@ body:has(dialog[open]){overflow:hidden}
 .modalHead,.sectionTitle{justify-content:space-between;margin-bottom:18px}
 .modalHead h2,.sectionTitle h2{font-size:clamp(19px,2vw,25px)}
 .sectionTitle{justify-content:start;gap:20px}
-#dismiss{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e4f6f0;flex-shrink:0}
+#saveShare{margin-left:auto}
+#dismiss,#saveShare{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e4f6f0;flex-shrink:0}
 .how>div,.check{display:flex;gap:16px;align-items:center;margin:12px auto}
 .how .tile{width:93px;flex:none;border-radius:15px}
 .how p{font-size:16px}
@@ -240,10 +241,10 @@ dialog .plain,#native,.scoreboard .plain{margin:15px auto 0;background:none;bord
 .slot small{font-size:12px;color:#577176}
 .empty{grid-column:1/-1;text-align:center;padding:55px 0}
 .gift{text-align:center}
-.saveHint{text-align:center;margin:0 0 12px;line-height:1.5}
+.saveHint{-webkit-user-select:none;user-select:none;text-align:center;margin:0 0 12px;line-height:1.5}
 #saveImage{
  width:auto;height:auto;max-height:min(64svh,calc(92svh - 172px));max-width:100%;margin:0 auto;
- -webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;
+ -webkit-touch-callout:default;-webkit-user-select:none;user-select:none;
  -webkit-user-drag:auto;touch-action:auto;pointer-events:auto
 }
 @media(max-height:520px){
