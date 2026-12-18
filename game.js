@@ -6,6 +6,8 @@ data=Object.assign({mode:'random',seen:{},special:{},best:0,roll:0,count:0,histo
 let saved=true,screen='',phase='',run,paused=false,practice=false,seq=0,clock=0,lastArt=0,stamp=0,shot,musicPaused=false,egg=0,homePose,playingIntro=0,timer,albumTab='trip'
 const save=()=>saved=write(storeKey,JSON.stringify(data))
 const button=(id,key,ic,cl='pill')=>'<button class="'+cl+'" id="'+id+'">'+(ic?icon(ic):'')+t(key)+'</button>'
+const holdToSave=/iPhone/.test(navigator.userAgent)&&/AppleWebKit/.test(navigator.userAgent)
+const saveButton=(id,cls)=>button(id,holdToSave?'holdSave':'save',holdToSave?'album':'download',cls)
 const link=(url,text,cl='')=>'<a class="'+cl+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+text+'</a>'
 const outfit=id=>all.find(s=>s.id===id)||all.find(s=>s.id==='red')
 const set=(sel,v)=>{const el=$(sel);if(el&&el.textContent!==v)el.textContent=v}
@@ -22,16 +24,17 @@ function header(){
 }
 const click=(id,fn)=>{$('#'+id).onclick=fn}
 function openModal(title,content,closable=true){
+ pop.dataset.dismissible=String(closable)
  pop.innerHTML='<div class="modalHead"><h2 id="modalTitle">'+title+'</h2>'+(closable?'<button id="dismiss" aria-label="'+t('close')+'">'+icon('close')+'</button>':'')+'</div>'+content
  if(closable)click('dismiss',()=>pop.close())
  if(!pop.open)pop.showModal()
  pop.scrollTop=0
 }
-pop.oncancel=e=>{if(paused||phase==='await')e.preventDefault()}
-pop.onclick=e=>{if(e.target===pop&&!paused&&phase!=='await'){const r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)pop.close()}}
+pop.oncancel=e=>{if(pop.dataset.dismissible==='false')e.preventDefault()}
+pop.onclick=e=>{if(e.target===pop&&pop.dataset.dismissible==='true'){const r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)pop.close()}}
 function show(which,html){
  if(pop.open)pop.close()
- SFX.stopVoice();paused=false;musicPaused=false;document.body.classList.remove('paused');playingIntro=0;seq++;phase='';screen=which
+ SFX.stopVoice();clearPause();playingIntro=0;seq++;phase='';screen=which
  document.body.dataset.screen=which
  stage.innerHTML=html
  window.scrollTo(0,0)
@@ -131,9 +134,14 @@ function album(tab='trip'){
  }
 }
 function displayPhoto(p,title,sub){
- openModal(title,'<div class="gift">'+snapTile(p)+'<p>'+sub+'</p></div>'+button('keep','save','download','primary'))
+ openModal(title,'<div class="gift">'+snapTile(p)+'<p>'+sub+'</p></div>'+saveButton('keep','primary'))
  click('keep',async()=>{
-  try{const c=document.createElement('canvas');c.width=c.height=1080;await paintPhoto(c.getContext('2d'),p,0,0,1080,1080);download(c)}catch{toast(t('error'))}
+  const source=$('#keep')
+  try{
+   const c=document.createElement('canvas');c.width=c.height=1080
+   await paintPhoto(c.getContext('2d'),p,0,0,1080,1080)
+   if(pop.open&&source===$('#keep'))download(c,()=>displayPhoto(p,title,sub))
+  }catch{toast(t('error'))}
  })
 }
 // The shutter records the state last painted, not a second reading of the timer.
@@ -144,7 +152,7 @@ function begin(trial){
  practice=trial;run=newRun()
  order=bag(20);clothes=bag(all.length);goldAt=1+Math.floor(Math.random()*7)
  show('play','<section class="game"><div class="status"><div id="filmNo"></div><div id="film"></div><div class="pt"><span id="score">0</span> pt</div><button id="pause" aria-label="'+t('pause')+'">'+icon('pause')+'</button></div><div class="camera"><button id="finder" aria-label="'+t('tap')+'"><div class="view"><img class="scene" alt=""><div class="actor"></div></div><div id="lens">'+corner+'<div class="focus"></div><div class="focus right"></div><div id="aim"></div><div class="clock"><i></i></div></div><div id="blind"></div><div id="white"></div><div id="develop"></div></button><div class="location"></div></div><div class="deck"><div class="track"><div id="marks"></div><div id="progress"></div></div><div id="prompt" role="status"></div><div class="controls"><div id="prev">'+icon('album')+'</div><button id="shoot" aria-label="'+t('tap')+'">'+icon('camera')+'</button><div id="combo"></div></div><div class="guide">'+t('cameraHelp')+'</div><button id="skip" hidden>'+t('skip')+' '+icon('right')+'</button></div></section>')
- click('pause',pause)
+ click('pause',()=>musicPaused?resumeMusic():pause())
  for(const id of ['shoot','finder']){
   const el=$('#'+id)
   el.onpointerdown=e=>{if(e.button===0&&e.isPrimary){e.preventDefault();capture(false)}}
@@ -191,7 +199,14 @@ async function prepare(i){
  set('#prompt',t('loading'))
  try{await scenery(p.bg)}catch(e){
   if(seq!==id)return
-  openModal(t('error'),button('again','again','refresh'),false);click('again',()=>{pop.close();prepare(i)});return
+  // A failed request can finish after the pause dialog was opened. The retry
+  // dialog now owns the pause; restart the same shot with a fresh clock.
+  clearPause()
+  startPhase('loadError')
+  openModal(t('error'),button('again','again','refresh','primary')+button('title','home','back','plain'),false)
+  click('again',()=>{pop.close();window.scrollTo(0,0);prepare(i)})
+  click('title',home)
+  return
  }
  if(seq!==id)return
  if(i<10)scenery(order[i+1]).catch(()=>{})
@@ -341,21 +356,32 @@ function pauseForMusic(){
  stage.insertAdjacentHTML('afterend',button('musicResume','resume','camera','pill'))
  click('musicResume',resumeMusic)
 }
-function resumeMusic(){
- if(!musicPaused)return
- clock+=performance.now()-stamp;paused=musicPaused=false
+function clearPause(){
+ if(musicPaused){
+  $('#musicResume')?.remove()
+  $('#pause').innerHTML=icon('pause');$('#pause').setAttribute('aria-label',t('pause'))
+ }
+ paused=musicPaused=false
  document.body.classList.remove('paused')
- $('#musicResume')?.remove();$('#pause').innerHTML=icon('pause');$('#pause').setAttribute('aria-label',t('pause'))
+}
+function resumeCamera(){
+ if(!paused||document.hidden)return
+ clock+=performance.now()-stamp
+ clearPause()
+ if(pop.open)pop.close()
  $('#shoot').focus({preventScroll:true});if(phase==='intro'){clock=performance.now();lastArt=-50;SFX.voice('intro')}
  window.scrollTo(0,0)
 }
+function resumeMusic(){
+ if(musicPaused)resumeCamera()
+}
 function pause(){
- if(musicPaused){resumeMusic();return}
+ // Hiding the page can only pause, never toggle a music pause off.
  if(paused||screen!=='play'||pop.open)return
  paused=true;stamp=performance.now();SFX.stopVoice();document.body.classList.add('paused')
  openModal(t('pause'),'<p>'+t(shot.d?'bite':'action')+'</p>'+button('resume','resume','play','primary')+button('title','home','back','plain'),false)
- click('resume',()=>{clock+=performance.now()-stamp;paused=false;pop.close();document.body.classList.remove('paused');$('#shoot').focus({preventScroll:true});if(phase==='intro'){clock=performance.now();lastArt=-50;SFX.voice('intro')}})
- click('title',()=>{document.body.classList.remove('paused');home()})
+ click('resume',resumeCamera)
+ click('title',home)
 }
 function finish(){
  phase='end'
@@ -374,8 +400,19 @@ function finish(){
  results(run,false);SFX.play('results');SFX.voice('call');burst(run.record?70:30)
 }
 let archived=false,activeCard=null
-function download(c){
- const a=document.createElement('a');a.href=c.toDataURL('image/png')
+function download(c,back){
+ const png=c.toDataURL('image/png')
+ if(!png.startsWith('data:image/png;base64,'))return toast(t('error'))
+ if(holdToSave){
+  // An actual PNG in an img lets Safari show its native long-press menu.
+  openModal(t('holdSave'),'<p class="saveHint">'+t('holdHelp')+'</p><img id="saveImage" alt="'+t('title')+'">')
+  const img=$('#saveImage')
+  img.src=png
+  if(back)click('dismiss',back)
+  pop.addEventListener('close',()=>img.remove(),{once:true})
+  return
+ }
+ const a=document.createElement('a');a.href=png
  a.download='Hiyukani-'+Date.now()+'.png'
  document.body.append(a);a.click();a.remove()
 }
@@ -386,7 +423,7 @@ function results(r,fromArchive){
  const shareText=t('title')+'  '+score+' pt\n'+t('rank'+rank)+' · '+t('crab')+' '+hits+'/8'+(hits>=5?' · '+t('bonus')+' '+bites+'/3':'')+'\n#坂川陽香 #ひゆかに #AKB48'
  const liveURL=location.protocol==='https:'&&!['localhost','127.0.0.1'].includes(location.hostname)?location.origin+location.pathname:''
  const url='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText)+(liveURL?'&url='+encodeURIComponent(liveURL):'')
- show('results','<section class="results"><div class="sectionTitle">'+button('home',fromArchive?'back':'home','back','plain')+'<h2>'+t('results')+'</h2></div><div class="spread"><div class="photos"><div id="card"></div><p>'+t('pick')+'</p><div id="strip"></div></div><div class="scoreboard"><div class="award">'+icon('trophy')+' '+t('rank'+rank)+'</div><div class="finalScore">'+score+' <small>pt</small></div><div class="personal">'+(r.record&&!fromArchive?t('personal')+' · ':'')+t('best')+' '+data.best+' pt</div><div class="stats"><b>'+t('crab')+'<strong>'+hits+'/8</strong></b>'+(hits>=5?'<b>'+t('bonus')+'<strong>'+bites+'/3</strong></b>':'')+'<b>PERFECT<strong>'+perfect+'</strong></b></div>'+(hits<5?'<p class="short">'+t('short',5-hits)+'</p>':'')+(!fromArchive&&r.newItems.length?'<div class="secrets">'+icon('star')+t('unlocked')+' '+r.newItems.map(i=>t('treasure'+i)).join(' · ')+'</div>':'')+'<div class="row">'+button('export','save','download')+link(url,icon('x')+t('x'),'pill black')+'</div><p class="note">'+t('attach')+'</p><div id="share"></div>'+button('retry','retry','refresh','primary')+button('album','album','album','plain')+'</div></div><div class="follow"><strong>'+icon('heart')+t('follow')+'</strong><div class="network">'+socials+'</div>'+link('https://official-cd.akb48.co.jp/akb48-69th/',t('meet')+' ↗','meet')+'</div></section>')
+ show('results','<section class="results"><div class="sectionTitle">'+button('home',fromArchive?'back':'home','back','plain')+'<h2>'+t('results')+'</h2></div><div class="spread"><div class="photos"><div id="card"></div><p>'+t('pick')+'</p><div id="strip"></div></div><div class="scoreboard"><div class="award">'+icon('trophy')+' '+t('rank'+rank)+'</div><div class="finalScore">'+score+' <small>pt</small></div><div class="personal">'+(r.record&&!fromArchive?t('personal')+' · ':'')+t('best')+' '+data.best+' pt</div><div class="stats"><b>'+t('crab')+'<strong>'+hits+'/8</strong></b>'+(hits>=5?'<b>'+t('bonus')+'<strong>'+bites+'/3</strong></b>':'')+'<b>PERFECT<strong>'+perfect+'</strong></b></div>'+(hits<5?'<p class="short">'+t('short',5-hits)+'</p>':'')+(!fromArchive&&r.newItems.length?'<div class="secrets">'+icon('star')+t('unlocked')+' '+r.newItems.map(i=>t('treasure'+i)).join(' · ')+'</div>':'')+'<div class="row">'+saveButton('export')+link(url,icon('x')+t('x'),'pill black')+'</div><p class="note">'+t('attach')+'</p><div id="share"></div>'+button('retry','retry','refresh','primary')+button('album','album','album','plain')+'</div></div><div class="follow"><strong>'+icon('heart')+t('follow')+'</strong><div class="network">'+socials+'</div>'+link('https://official-cd.akb48.co.jp/akb48-69th/',t('meet')+' ↗','meet')+'</div></section>')
  click('home',()=>fromArchive?album('history'):home());click('retry',()=>begin(false));click('album',()=>album('special'))
  const strip=$('#strip')
  const render=idx=>{
@@ -404,7 +441,14 @@ function results(r,fromArchive){
   strip.append(b)
  })
  render(r.pick)
- click('export',async()=>{const c=await activeCard;if(c)download(c);else toast(t('error'))})
+ click('export',async()=>{
+  const picked=activeCard
+  try{
+   const c=await picked
+   if(screen!=='results'||activeCard!==picked)return
+   if(c)download(c);else toast(t('error'))
+  }catch{toast(t('error'))}
+ })
  if(navigator.canShare&&navigator.canShare({files:[new File(['test'],'photo.png',{type:'image/png'})]})){
   $('#share').innerHTML=button('native','share','share','plain')
   click('native',async()=>{
@@ -418,6 +462,8 @@ function results(r,fromArchive){
 function init(){
  header();home();requestAnimationFrame(tick)
  document.addEventListener('pointerdown',()=>SFX.unlock(),{capture:true,passive:true})
+ // Touch activation may only be granted at the end of the gesture on iOS.
+ document.addEventListener('touchend',()=>SFX.unlock(),{capture:true,passive:true})
  document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(b&&!['shoot','finder','mute','mascot'].includes(b.id))SFX.play('tap')
@@ -425,7 +471,7 @@ function init(){
  document.addEventListener('keydown',e=>{
   SFX.unlock()
   if(screen==='play'&&!pop.open){
-   if(e.code==='Escape')pause()
+   if(e.code==='Escape')musicPaused?resumeMusic():pause()
    if(e.code==='Space'&&!e.target.closest('#jukebox,header,#pause,#skip')){e.preventDefault();if(!e.repeat)capture(false)}
   }
  })

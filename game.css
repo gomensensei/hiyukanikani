@@ -240,6 +240,19 @@ dialog .plain,#native,.scoreboard .plain{margin:15px auto 0;background:none;bord
 .slot small{font-size:12px;color:#577176}
 .empty{grid-column:1/-1;text-align:center;padding:55px 0}
 .gift{text-align:center}
+.saveHint{text-align:center;margin:0 0 12px;line-height:1.5}
+#saveImage{
+ width:auto;height:auto;max-height:min(64svh,calc(92svh - 172px));max-width:100%;margin:0 auto;
+ -webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;
+ -webkit-user-drag:auto;touch-action:auto;pointer-events:auto
+}
+@media(max-height:520px){
+ dialog:has(#saveImage){padding:10px 14px}
+ dialog:has(#saveImage) .modalHead{margin-bottom:5px}
+ .saveHint{font-size:13px;margin-bottom:6px}
+ #saveImage{max-height:calc(92svh - 120px)}
+}
+.scoreboard .row:has(#export) .pill{white-space:normal;line-height:1.25}
 .gift .tile{max-width:365px;margin:12px auto;border-radius:13px}
 .trio{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:43% 57%;gap:3px;background:#ffd857}
 .trio>.tile{aspect-ratio:auto;width:100%;height:100%}
@@ -311,7 +324,7 @@ dialog .plain,#native,.scoreboard .plain{margin:15px auto 0;background:none;bord
  .actions .pill{font-size:12px}
  .caption{font-size:15px}
 }
-@media(max-width:940px) and (orientation:portrait), (max-width:589px){
+@media(max-width:940px) and (orientation:portrait), (max-width:539px){
  header{padding:10px 4% 5px}
  header button,#locale,.plain{min-height:37px;padding:6px 10px;font-size:13px}
  #locale{padding:0 6px 0 9px}
@@ -415,7 +428,7 @@ dialog .plain,#native,.scoreboard .plain{margin:15px auto 0;background:none;bord
  .actions .pill{font-size:16px;min-height:65px}
  #start{min-height:71px}
 }
-@media(max-height:520px) and (min-width:590px) and (orientation:landscape){
+@media(max-height:520px) and (min-width:540px) and (orientation:landscape){
  body[data-screen=play] header{display:none}
  body[data-screen=play] .layout{padding:6px}
  .game{max-width:100%;width:min(100%,188svh);grid-template-columns:minmax(0,1fr) minmax(270px,1fr)}
@@ -469,7 +482,7 @@ dialog .plain,#native,.scoreboard .plain{margin:15px auto 0;background:none;bord
  .layout:has(#jukebox:not([hidden])){gap:12px}
  body #jukebox{width:min(95vw,510px);margin:0 auto 9px}
  body #jukebox .jb-card{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;gap:4px 9px;padding:7px 9px 7px 7px;border-radius:17px}
- body #jukebox .jb-frame:not([hidden]){grid-row:1/6;grid-column:1;width:200px;margin:0}
+ body #jukebox .jb-frame:not([hidden]){grid-row:1/6;grid-column:1;width:200px;margin:0;align-self:start}
  body #jukebox .jb-card:has(.jb-frame[hidden]){grid-template-columns:1fr;max-width:430px;margin:auto}
  body #jukebox .jb-frame[hidden]~div[lang]{width:100%}
  body #jukebox .jb-heading{font-size:12px;line-height:1.35;gap:2px}
@@ -491,8 +504,8 @@ dialog .plain,#native,.scoreboard .plain{margin:15px auto 0;background:none;bord
  body[data-screen=home]:has(#jukebox:not([hidden])) .hero .view{animation:none}
  body[data-screen=play]:has(#jukebox:not([hidden])) .deck{gap:8px}
 }
-@media(max-width:959px) and (orientation:portrait), (max-width:589px){
- body[data-screen=home]:has(#jukebox:not([hidden])) .post{width:clamp(204px,calc(100svh - 497px),min(88%,435px));min-width:0}
+@media(max-width:959px) and (orientation:portrait), (max-width:539px){
+ body[data-screen=home]:has(#jukebox:not([hidden])) .post{width:clamp(183px,calc(100svh - 523px),min(88%,435px));min-width:0}
  body[data-screen=home]:has(#jukebox:not([hidden])) .identity{margin:1.3em auto -.55em;font-size:clamp(5.2px,min(1.65vw,.79svh),8px)}
  body[data-screen=home]:has(#jukebox:not([hidden])) #start{min-height:50px;font-size:19px;padding:10px 15px 13px}
  body[data-screen=home]:has(#jukebox:not([hidden])) .best{font-size:12px}
@@ -520,7 +533,13 @@ dialog .plain,#native,.scoreboard .plain{margin:15px auto 0;background:none;bord
  body #jukebox .jb-link svg{display:none}
  .book .sectionTitle .ic{display:none}
 }
-@media(max-height:680px) and (max-width:589px){
+@media(min-height:681px) and (max-width:539px) and (orientation:portrait){
+ body[data-screen=home]:has(#jukebox:not([hidden])) header{padding-block:6px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .actions nav{margin-block:15px 3px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .identity{font-size:clamp(5.2px,min(1.65vw,.79svh),6.2px)}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .tag{margin-block:11px 6px}
+}
+@media(max-height:680px) and (max-width:539px){
  body[data-screen=home]:has(#jukebox:not([hidden])) .identity{font-size:4.3px}
  body[data-screen=home]:has(#jukebox:not([hidden])) .post{width:clamp(180px,calc(100svh - 419px),231px)}
  body[data-screen=home]:has(#jukebox:not([hidden])) .caption{font-size:10px}
@@ -531,7 +550,7 @@ dialog .plain,#native,.scoreboard .plain{margin:15px auto 0;background:none;bord
  body[data-screen=home]:has(#jukebox:not([hidden])) .actions nav{margin:13px 0 1px}
  body[data-screen=home]:has(#jukebox:not([hidden])) .actions nav .pill{min-height:35px;padding:2px}
 }
-@media(min-width:590px) and (max-width:959px) and (orientation:landscape){
+@media(min-width:540px) and (max-width:959px) and (orientation:landscape){
  body[data-screen=play] .layout:has(#jukebox:not([hidden])){flex-direction:row;flex-wrap:wrap}
  body[data-screen=play] .layout:has(#jukebox:not([hidden])) main{width:calc(95vw - 231px)}
  body[data-screen=play] .layout:has(#jukebox:not([hidden])) .game{grid-template-columns:minmax(0,1fr) minmax(165px, .88fr);gap:10px}
@@ -546,14 +565,19 @@ dialog .plain,#native,.scoreboard .plain{margin:15px auto 0;background:none;bord
  body[data-screen=play] #jukebox .jb-unit{display:none}
  body[data-screen=play] #jukebox .jb-info{font-size:10px}
 }
-@media(max-height:610px) and (max-width:380px) and (orientation:portrait){
- body[data-screen=home]:has(#jukebox:not([hidden])) .post{width:calc(100svh - 413px);min-width:154px}
- body[data-screen=play]:has(#jukebox:not([hidden])) .camera{width:max(192px,calc(100svh - 374px))}
+/* Leave over half of the 200px player visible on short screens. */
+@media(max-height:610px) and (max-width:539px) and (orientation:portrait){
+ body[data-screen=home]:has(#jukebox:not([hidden])) .post{width:clamp(136px,calc(100svh - 425px),185px);min-width:0}
+ body[data-screen=play]:has(#jukebox:not([hidden])) .camera{width:clamp(158px,calc(100svh - 387px),218px)}
+ body[data-screen=play]:has(#jukebox:not([hidden])) .status{height:36px;margin-bottom:4px}
  body[data-screen=play]:has(#jukebox:not([hidden])) .deck{gap:4px}
  body[data-screen=play]:has(#jukebox:not([hidden])) .controls{margin-top:3px}
- body[data-screen=home]:has(#jukebox:not([hidden])) .identity{margin-top:.75em}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .identity{margin-top:.55em}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .tag{margin-block:6px 3px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .actions nav{margin-block:12px 0}
+ body[data-screen=home]:has(#jukebox:not([hidden])) header{padding-block:5px}
 }
-@media(min-width:590px) and (max-width:959px) and (orientation:landscape){
+@media(min-width:540px) and (max-width:959px) and (orientation:landscape){
  body[data-screen=home]:has(#jukebox:not([hidden])) header{padding-block:5px}
  body[data-screen=home] .layout:has(#jukebox:not([hidden])){flex-direction:row;align-items:flex-start}
  body[data-screen=home] .layout:has(#jukebox:not([hidden])) main{width:calc(95vw - 231px)}
@@ -572,4 +596,73 @@ dialog .plain,#native,.scoreboard .plain{margin:15px auto 0;background:none;bord
  body[data-screen=home] #jukebox .jb-frame{order:-1}
  body[data-screen=home] #jukebox .jb-row{width:100%}
  body[data-screen=home] #jukebox .jb-unit{display:none}
+}
+@media(max-height:540px) and (max-width:539px){
+ body[data-screen=home]:has(#jukebox:not([hidden])) .welcome{
+  display:grid;grid-template-columns:46% 1fr;gap:7px;align-items:center;padding-block:7px
+ }
+ body[data-screen=home]:has(#jukebox:not([hidden])) .post{width:100%;grid-row:1;max-width:158px;justify-self:center}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .identity{grid-row:1;align-self:center;width:100%;font-size:min(1.33vw,5.5px)}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .actions{grid-column:1/-1}
+ body[data-screen=play]:has(#jukebox:not([hidden])) .game{
+  display:grid;grid-template-columns:minmax(0,1fr) 42%;column-gap:9px;grid-template-rows:auto auto
+ }
+ body[data-screen=play]:has(#jukebox:not([hidden])) .status{grid-column:1/-1}
+ body[data-screen=play]:has(#jukebox:not([hidden])) .camera{grid-row:2;width:min(100%,45svh)}
+ .layout:has(#jukebox:not([hidden])) .track{flex-direction:column;gap:3px}
+ .layout:has(#jukebox:not([hidden])) #marks{gap:2px}
+ .layout:has(#jukebox:not([hidden])) #marks i{font-size:11px}
+ .layout:has(#jukebox:not([hidden])) #progress{font-size:11px}
+ .layout:has(#jukebox:not([hidden])) #prompt{font-size:13px}
+ .layout:has(#jukebox:not([hidden])) #prev{visibility:hidden}
+ .layout:has(#jukebox:not([hidden])) #combo{font-size:10px}
+ .layout:has(#jukebox:not([hidden])) #combo b{font-size:15px}
+ .layout:has(#jukebox:not([hidden])) #shoot{width:58px}
+ .layout:has(#jukebox:not([hidden])) #skip{position:static;margin-top:7px;min-height:32px}
+}
+@media(min-width:540px) and (max-width:959px) and (orientation:landscape) and (max-height:520px){
+ body[data-screen=play] .layout{align-items:flex-start;padding-block:5px}
+ body[data-screen=play] main{min-height:calc(100svh - 10px);display:grid;align-items:center}
+ body[data-screen=play] .game{width:100%;max-height:calc(100svh - 10px)}
+ body[data-screen=play] .layout:has(#jukebox:not([hidden])) .camera{width:min(100%,calc(100svh - 26px))}
+ body[data-screen=play] .deck{padding:0;gap:6px}
+ body[data-screen=play] #jukebox{margin:0 auto}
+ body[data-screen=play] #jukebox .jb-card{gap:3px;padding-block:4px}
+ body[data-screen=play] #jukebox .jb-controls{margin:0}
+ body[data-screen=play] #jukebox .jb-frame{margin:0}
+ body[data-screen=play] #jukebox .jb-heading{display:none}
+ body[data-screen=play] #jukebox .jb-card>.jb-row:first-child{min-height:0;justify-content:center}
+ body[data-screen=play] #jukebox .jb-title{font-size:12px}
+ body[data-screen=play] #jukebox .jb-link{min-height:20px}
+ body[data-screen=play] #jukebox .jb-close{min-height:24px}
+ body[data-screen=play] .layout:has(#musicResume) #musicResume{position:fixed;z-index:6;bottom:8%;left:21%;transform:translateX(-50%)}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .actions nav{margin:13px 0 4px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .actions nav .pill{min-height:37px;flex-direction:row;padding:5px 2px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .welcome{padding-block:6px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .post{max-width:calc(100svh - 112px);justify-self:center}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .identity{font-size:min(calc(1vw - 2.4px),1.7svh)}
+}
+@media(min-width:540px) and (max-width:670px) and (orientation:landscape){
+ body[data-screen=play] .layout:has(#jukebox:not([hidden])) .game{grid-template-columns:minmax(0,1fr) 46%;gap:7px}
+ .game .status{gap:3px}
+ #filmNo,#score,#progress{font-size:12px}
+ #marks{gap:3px}
+ #prev{visibility:hidden}
+ #combo{font-size:10px}
+ #combo b{font-size:18px}
+ .game #shoot{width:58px}
+ .game .location{font-size:10px;padding:3px 5px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .actions nav .pill{font-size:10px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .actions nav .ic{display:none}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .tag:before,
+ body[data-screen=home]:has(#jukebox:not([hidden])) .tag:after{display:none}
+ body[data-screen=home]:has(#jukebox:not([hidden])) #start{gap:4px;padding-inline:4px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) #start .ic:last-child{display:none}
+}
+@media(max-width:539px) and (max-height:540px){
+ body[data-screen=home]:has(#jukebox:not([hidden])) .welcome{padding-block:4px;row-gap:3px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .post{max-width:min(158px,calc(100svh - 328px))}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .caption{font-size:9px;height:3.2em;line-height:1.05}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .caption span{gap:2px}
+ body[data-screen=home]:has(#jukebox:not([hidden])) .caption svg{display:none}
 }
