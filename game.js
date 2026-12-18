@@ -16,7 +16,7 @@ function header(){
  $('#globe').innerHTML=icon('lang')
  $('#music').innerHTML=icon('music')+t('song')
  $('#mute').innerHTML=icon(data.quiet?'silent':'sound');$('#mute').setAttribute('aria-label',t('sound'));$('#mute').setAttribute('aria-pressed',String(!data.quiet))
- $('#footer').innerHTML='<div>'+link('https://tool48.com/','Tool48')+' · '+link('https://tool48.com/games.html',t('arcade'))+' · '+link('https://tool48.com/#tools',t('tools'))+' · '+link('https://tool48.com/privacy.html',t('privacy'))+' · '+link('https://tool48.com/contact.html',t('contact'))+'</div><div>'+t('fan')+'</div>'
+ $('#footer').innerHTML='<div>'+link('https://tool48.com/','Tool48')+' · '+link('https://tool48.com/game',t('arcade'))+' · '+link('https://tool48.com/#tools',t('tools'))+' · '+link('https://tool48.com/privacy.html',t('privacy'))+' · '+link('https://tool48.com/contact.html',t('contact'))+'</div><div>'+t('fan')+'</div>'
  SFX.mute(data.quiet);window.Jukebox?.lang(lang);window.Jukebox?.mute(data.quiet)
  document.body.classList.toggle('reduce',data.reduce)
 }
